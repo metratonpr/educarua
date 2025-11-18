@@ -1,20 +1,27 @@
-from rest_framework import viewsets, filters, status
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticatedOrReadOnly, AllowAny
-from django_filters.rest_framework import DjangoFilterBackend
+import json
+
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from .models import Autor, Categoria, Noticia, Comentario, Galeria, Oficina, Depoimento
+from django.views import View
+from django.views.generic import TemplateView
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny, IsAuthenticatedOrReadOnly
+from rest_framework.response import Response
+
+from .models import Autor, Categoria, Comentario, Depoimento, Galeria, Inscricao, Noticia, Oficina
 from .serializers import (
     AutorSerializer,
     CategoriaSerializer,
-    NoticiaListSerializer,
-    NoticiaDetailSerializer,
-    NoticiaCreateUpdateSerializer,
     ComentarioSerializer,
+    DepoimentoSerializer,
     GaleriaSerializer,
+    NoticiaCreateUpdateSerializer,
+    NoticiaDetailSerializer,
+    NoticiaListSerializer,
     OficinaSerializer,
-    DepoimentoSerializer
 )
 
 
@@ -211,4 +218,160 @@ class DepoimentoViewSet(viewsets.ReadOnlyModelViewSet):
         depoimentos = self.get_queryset().filter(destaque=True)[:6]
         serializer = self.get_serializer(depoimentos, many=True)
         return Response(serializer.data)
+
+
+class HomeView(TemplateView):
+    """Landing page servida diretamente pelo backend"""
+    template_name = 'index.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['noticias'] = (
+            Noticia.objects.filter(publicado=True)
+            .select_related('autor')
+            .prefetch_related('categorias')
+            .order_by('-destaque', '-data_publicacao', '-criado_em')[:3]
+        )
+
+        context['galeria'] = (
+            Galeria.objects.filter(ativo=True)
+            .order_by('ordem', '-data_criacao', '-criado_em')[:6]
+        )
+
+        agora = timezone.now()
+        context['oficinas'] = (
+            Oficina.objects.filter(ativa=True, data_hora__gte=agora)
+            .order_by('data_hora')[:6]
+        )
+
+        context['depoimentos'] = (
+            Depoimento.objects.filter(aprovado=True)
+            .order_by('-destaque', 'ordem', '-criado_em')[:6]
+        )
+
+        context['stats'] = [
+            {
+                'label': 'Autores engajados',
+                'value': Autor.objects.filter(ativo=True).count(),
+            },
+            {
+                'label': 'Notícias publicadas',
+                'value': Noticia.objects.filter(publicado=True).count(),
+            },
+            {
+                'label': 'Oficinas ativas',
+                'value': Oficina.objects.filter(ativa=True).count(),
+            },
+            {
+                'label': 'Histórias reais',
+                'value': Depoimento.objects.filter(aprovado=True).count(),
+            },
+        ]
+
+        return context
+
+
+class NoticiasPageView(TemplateView):
+    """Página dedicada para listar notícias com filtros por categoria."""
+    template_name = 'noticias/lista.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        categoria_slug = self.request.GET.get('categoria')
+
+        noticias = (
+            Noticia.objects.filter(publicado=True)
+            .select_related('autor')
+            .prefetch_related('categorias')
+            .order_by('-data_publicacao', '-criado_em')
+        )
+        if categoria_slug:
+            noticias = noticias.filter(categorias__slug=categoria_slug)
+
+        context['noticias'] = noticias
+        context['categorias'] = Categoria.objects.filter(ativa=True)
+        context['categoria_selecionada'] = categoria_slug
+        return context
+
+
+class NoticiaDetailPageView(TemplateView):
+    """Página para leitura de uma notícia específica."""
+    template_name = 'noticias/detalhe.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        noticia = self._get_noticia()
+        noticia.incrementar_visualizacoes()
+        context['noticia'] = noticia
+        context['categorias'] = noticia.categorias.all()
+        context['comentarios'] = noticia.comentarios.filter(aprovado=True).order_by('-criado_em')
+        context['mais_noticias'] = (
+            Noticia.objects.filter(publicado=True)
+            .exclude(id=noticia.id)
+            .order_by('-data_publicacao', '-criado_em')[:3]
+        )
+        return context
+
+    def _get_noticia(self):
+        queryset = (
+            Noticia.objects.filter(publicado=True)
+            .select_related('autor')
+            .prefetch_related('categorias', 'comentarios')
+        )
+        return get_object_or_404(queryset, slug=self.kwargs.get('slug'))
+
+
+class InscricaoCreateView(View):
+    """Recebe inscrições enviadas pelo formulário do site."""
+
+    def post(self, request, *args, **kwargs):
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+        except json.JSONDecodeError:
+            data = request.POST
+
+        nome = (data.get('nome') or '').strip()
+        email = (data.get('email') or '').strip()
+        telefone = (data.get('telefone') or '').strip()
+        tipo = (data.get('participacao') or data.get('tipo') or '').strip()
+        mensagem = (data.get('mensagem') or '').strip()
+
+        if not all([nome, email, telefone, tipo, mensagem]):
+            return JsonResponse(
+                {'error': 'Por favor, preencha todos os campos.'},
+                status=400
+            )
+
+        inscricao = Inscricao.objects.create(
+            nome=nome,
+            email=email,
+            telefone=telefone,
+            tipo=tipo,
+            mensagem=mensagem,
+            origem=data.get('origem', 'site'),
+        )
+
+        return JsonResponse(
+            {
+                'message': 'Inscrição enviada com sucesso! Nossa equipe retornará em breve.',
+                'id': inscricao.id,
+            },
+            status=201,
+        )
+
+
+class OficinasPageView(TemplateView):
+    """Página com as oficinas futuras e formulário dedicado de inscrição."""
+    template_name = 'oficinas/lista.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        agora = timezone.now()
+        oficinas = (
+            Oficina.objects.filter(ativa=True, data_hora__gte=agora)
+            .order_by('data_hora')
+        )
+        context['oficinas'] = oficinas
+        return context
 

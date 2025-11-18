@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.db.models import Count
-from .models import Autor, Categoria, Noticia, Comentario, Galeria, Oficina, Depoimento
+from .models import Autor, Categoria, Noticia, Comentario, Galeria, Oficina, Depoimento, Inscricao
 
 
 @admin.register(Autor)
@@ -449,4 +449,24 @@ class DepoimentoAdmin(admin.ModelAdmin):
         updated = queryset.update(destaque=False)
         self.message_user(request, f'{updated} depoimento(s) desmarcado(s) como destaque.')
     desmarcar_destaque.short_description = "Desmarcar destaque"
+
+
+@admin.register(Inscricao)
+class InscricaoAdmin(admin.ModelAdmin):
+    list_display = ['nome', 'email', 'telefone', 'tipo', 'criado_em']
+    list_filter = ['tipo', 'criado_em']
+    search_fields = ['nome', 'email', 'telefone', 'mensagem']
+    readonly_fields = ['criado_em']
+    fieldsets = (
+        ('Dados do participante', {
+            'fields': ('nome', 'email', 'telefone', 'tipo')
+        }),
+        ('Mensagem', {
+            'fields': ('mensagem', 'origem')
+        }),
+        ('Registro', {
+            'fields': ('criado_em',),
+            'classes': ('collapse',)
+        }),
+    )
 

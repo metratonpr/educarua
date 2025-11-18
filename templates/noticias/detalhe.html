@@ -1,0 +1,175 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ noticia.titulo }} | Grafite que Transforma</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <h1>Grafite que Transforma</h1>
+            </div>
+            <nav>
+                <ul class="nav-list">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/#sobre">Sobre o Projeto</a></li>
+                    <li><a href="/#galeria">Galeria de Arte</a></li>
+                    <li><a href="/#atividades">Atividades e Oficinas</a></li>
+                    <li><a href="/#depoimentos">Depoimentos</a></li>
+                    <li><a href="/#contato">Contato</a></li>
+                    <li><a href="/#apoie">Apoie o Projeto</a></li>
+                    <li><a class="active" href="{% url 'noticias' %}">Blog/Notícias</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="section-padding">
+            <div class="container noticia-detalhe">
+                <a class="btn secondary mb-4" href="{% url 'noticias' %}">&larr; Voltar para todas as notícias</a>
+                <h1>{{ noticia.titulo }}</h1>
+                <p class="news-meta">
+                    {% if noticia.data_publicacao %}{{ noticia.data_publicacao|date:"d 'de' F 'de' Y" }}{% endif %}
+                    {% if noticia.autor %}&nbsp;•&nbsp;Por {{ noticia.autor.nome }}{% endif %}
+                </p>
+                <div class="mb-3">
+                    {% for categoria in categorias %}
+                        <span class="badge bg-dark text-uppercase small me-1">{{ categoria.nome }}</span>
+                    {% endfor %}
+                </div>
+
+                {% if noticia.imagem_destaque %}
+                    <img class="detalhe-imagem" src="{{ noticia.imagem_destaque.url }}" alt="{{ noticia.imagem_alt|default:noticia.titulo }}">
+                {% endif %}
+
+                <div class="rich-content">
+                    {{ noticia.conteudo|safe }}
+                </div>
+
+                <div class="comentarios">
+                    {% if comentarios %}
+                        <h3>Comentários aprovados</h3>
+                        {% for comentario in comentarios %}
+                            <div class="comment-card">
+                                <p class="mb-1"><strong>{{ comentario.nome }}</strong></p>
+                                <p class="small text-muted">{{ comentario.criado_em|date:"d/m/Y H:i" }}</p>
+                                <p>{{ comentario.comentario }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <h3>Comentários</h3>
+                        <p class="small text-muted">Ainda não temos comentários aprovados para esta notícia.</p>
+                    {% endif %}
+                </div>
+
+                <div class="comment-form">
+                    <h3>Deixe seu comentário</h3>
+                    <p class="small text-muted">Seu comentário será exibido após aprovação da nossa equipe.</p>
+                    <form id="comentario-form" data-endpoint="{% url 'noticia-comentar' noticia.slug %}">
+                        <input type="text" name="nome" placeholder="Seu nome" required>
+                        <input type="email" name="email" placeholder="Seu e-mail" required>
+                        <textarea name="comentario" placeholder="Escreva aqui sua mensagem" rows="4" required></textarea>
+                        <button type="submit" class="btn primary">Enviar comentário</button>
+                        <p id="comentario-feedback" class="small text-muted mt-2"></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-padding bg-light">
+            <div class="container">
+                <h3>Outras notícias</h3>
+                <div class="blog-grid">
+                    {% for outra in mais_noticias %}
+                        <article class="blog-post-card">
+                            {% if outra.imagem_destaque %}
+                                <img src="{{ outra.imagem_destaque.url }}" alt="{{ outra.imagem_alt|default:outra.titulo }}" loading="lazy">
+                            {% else %}
+                                <img src="{% static 'imagens/placeholder.svg' %}" alt="{{ outra.titulo }}" loading="lazy">
+                            {% endif %}
+                            <h4>{{ outra.titulo }}</h4>
+                            <p>{{ outra.resumo }}</p>
+                            <a href="{% url 'noticia_detalhe' outra.slug %}" class="read-more">Ler notícia</a>
+                        </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; {% now "Y" %} Grafite que Transforma. Todos os direitos reservados.</p>
+            <div class="footer-partners">
+                <p>Parceiros:</p>
+                <ul>
+                    <li><a href="#">Prefeitura Municipal</a></li>
+                    <li><a href="#">ONG Ação Social</a></li>
+                    <li><a href="#">Empresa X Tintas</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'script.js' %}"></script>
+    <script>
+        (function() {
+            const form = document.getElementById('comentario-form');
+            if (!form) return;
+
+            const feedback = document.getElementById('comentario-feedback');
+            const endpoint = form.dataset.endpoint;
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                feedback.textContent = 'Enviando seu comentário...';
+
+                const payload = {
+                    nome: form.nome.value,
+                    email: form.email.value,
+                    comentario: form.comentario.value
+                };
+
+                try {
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCsrfToken(),
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Erro ao enviar comentário');
+                    }
+
+                    form.reset();
+                    feedback.textContent = 'Comentário enviado com sucesso! Aguarde a aprovação.';
+                } catch (error) {
+                    feedback.textContent = 'Não foi possível enviar o comentário. Tente novamente mais tarde.';
+                    console.error(error);
+                }
+            });
+        })();
+
+        function getCsrfToken() {
+            const name = 'csrftoken';
+            const cookies = document.cookie ? document.cookie.split('; ') : [];
+            for (const cookie of cookies) {
+                const [key, value] = cookie.split('=');
+                if (key === name) {
+                    return decodeURIComponent(value);
+                }
+            }
+            return '';
+        }
+    </script>
+</body>
+</html>

@@ -5,10 +5,20 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from blog.views_frontend import HomeView
+from blog.views import (
+    HomeView,
+    NoticiasPageView,
+    NoticiaDetailPageView,
+    InscricaoCreateView,
+    OficinasPageView,
+)
 
 urlpatterns = [
     path('', HomeView.as_view(), name='home'),
+    path('noticias/', NoticiasPageView.as_view(), name='noticias'),
+    path('noticia/<slug:slug>/', NoticiaDetailPageView.as_view(), name='noticia_detalhe'),
+    path('oficinas/', OficinasPageView.as_view(), name='oficinas'),
+    path('inscricoes/enviar/', InscricaoCreateView.as_view(), name='inscricao'),
     path('admin/', admin.site.urls),
     path('api/', include('blog.urls')),
     path('ckeditor/', include('ckeditor_uploader.urls')),

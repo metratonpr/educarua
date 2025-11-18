@@ -447,3 +447,29 @@ class Depoimento(models.Model):
 
     def __str__(self):
         return f"{self.nome} ({self.get_tipo_display()})"
+
+
+class Inscricao(models.Model):
+    TIPO_CHOICES = [
+        ('voluntario', 'Quero ser voluntário'),
+        ('aluno', 'Quero participar das oficinas'),
+        ('parceria', 'Quero propor uma parceria'),
+        ('doacao', 'Quero realizar uma doação'),
+        ('duvida', 'Tenho dúvidas ou sugestões'),
+    ]
+
+    nome = models.CharField(max_length=200, verbose_name="Nome completo")
+    email = models.EmailField()
+    telefone = models.CharField(max_length=30, verbose_name="Telefone/WhatsApp")
+    tipo = models.CharField(max_length=20, choices=TIPO_CHOICES)
+    mensagem = models.TextField()
+    origem = models.CharField(max_length=50, default='site', blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Inscrição"
+        verbose_name_plural = "Inscrições"
+        ordering = ['-criado_em']
+
+    def __str__(self):
+        return f"{self.nome} - {self.get_tipo_display()}"

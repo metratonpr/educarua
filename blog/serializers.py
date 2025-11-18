@@ -39,7 +39,7 @@ class ComentarioSerializer(serializers.ModelSerializer):
             'id', 'noticia', 'nome', 'email', 'comentario',
             'aprovado', 'criado_em'
         ]
-        read_only_fields = ['criado_em', 'aprovado']
+        read_only_fields = ['criado_em', 'aprovado', 'noticia']
         extra_kwargs = {
             'email': {'write_only': True}  # Não expor email publicamente
         }

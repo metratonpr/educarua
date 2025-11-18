@@ -1,0 +1,106 @@
+﻿{% load static %}
+<section id="galeria" class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="mb-3">Galeria de Arte</h2>
+            <p class="lead text-muted">Transformações reais registradas pela nossa equipe e pela comunidade.</p>
+        </div>
+
+        {% if galeria %}
+            <div class="gallery-grid">
+                {% for obra in galeria %}
+                    <article class="gallery-item obra-card" data-index="{{ forloop.counter0 }}">
+                        {% if obra.imagem %}
+                            <img src="{{ obra.imagem.url }}" alt="{{ obra.imagem_alt }}">
+                        {% else %}
+                            <img src="{% static 'imagens/placeholder.svg' %}" alt="Imagem em breve">
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <p class="lead mb-2">Ainda não temos registros publicados na galeria.</p>
+                <p class="text-muted mb-0">Cadastre obras no admin para que elas apareçam automaticamente aqui.</p>
+            </div>
+        {% endif %}
+
+        <div class="modal fade" id="galeriaModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content bg-dark text-white">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title">Galeria de Arte</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="galeriaModalCarousel" class="carousel slide" data-bs-interval="false">
+                            <div class="carousel-inner">
+                                {% if galeria %}
+                                    {% for obra in galeria %}
+                                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                            {% if obra.imagem %}
+                                                <img src="{{ obra.imagem.url }}" class="d-block w-100" alt="{{ obra.imagem_alt }}">
+                                            {% else %}
+                                                <img src="{% static 'imagens/placeholder.svg' %}" class="d-block w-100" alt="Imagem em breve">
+                                            {% endif %}
+                                            <div class="carousel-caption bg-dark bg-opacity-75 rounded p-3">
+                                                <h3 class="h4 mb-1">{{ obra.titulo }}</h3>
+                                                <p class="mb-1"><strong>Artista:</strong> {{ obra.artista }} • <strong>Local:</strong> {{ obra.local }}</p>
+                                                <p class="mb-0 small"><strong>Antes:</strong> {{ obra.descricao_antes|truncatewords:25 }}</p>
+                                                <p class="mb-0 small"><strong>Depois:</strong> {{ obra.descricao_depois|truncatewords:25 }}</p>
+                                                {% if obra.citacao %}
+                                                    <p class="fst-italic small mt-2">“{{ obra.citacao }}”</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="carousel-item active">
+                                        <img src="{% static 'imagens/placeholder.svg' %}" class="d-block w-100" alt="Galeria em breve">
+                                        <div class="carousel-caption bg-dark bg-opacity-75 rounded p-3">
+                                            <h3 class="h4 mb-1">Galeria em breve</h3>
+                                            <p class="mb-0">Cadastre obras no admin para exibir aqui.</p>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            {% if galeria and galeria|length > 1 %}
+                                <button class="carousel-control-prev" type="button" data-bs-target="#galeriaModalCarousel" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Anterior</span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#galeriaModalCarousel" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Próximo</span>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const cards = document.querySelectorAll('.obra-card');
+        const modalEl = document.getElementById('galeriaModal');
+        const carouselEl = document.getElementById('galeriaModalCarousel');
+        if (!modalEl || !carouselEl) return;
+
+        const modal = new bootstrap.Modal(modalEl);
+
+        cards.forEach(card => {
+            card.addEventListener('click', () => {
+                const index = parseInt(card.dataset.index || '0', 10);
+                let carousel = bootstrap.Carousel.getInstance(carouselEl);
+                if (!carousel) {
+                    carousel = new bootstrap.Carousel(carouselEl, { interval: false });
+                }
+                modal.show();
+                carousel.to(index);
+            });
+        });
+    });
+</script>

@@ -1,0 +1,52 @@
+<section id="atividades" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="mb-3">Atividades e Oficinas</h2>
+            <p class="lead text-muted">Agenda das próximas oportunidades para aprender e praticar.</p>
+        </div>
+
+        {% if oficinas %}
+            <div class="row g-4">
+                {% for oficina in oficinas %}
+                    <div class="col-md-6 col-lg-4">
+                        <article class="card border-0 shadow-sm h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="small text-uppercase text-muted mb-2">
+                                    {{ oficina.data_hora|date:"d/m/Y" }} • {{ oficina.data_hora|time:"H\\hi" }}
+                                </div>
+                                <h3 class="h5 text-primary">{{ oficina.titulo }}</h3>
+                                <p class="flex-grow-1">{{ oficina.descricao|truncatewords:30 }}</p>
+                                <ul class="list-unstyled small mb-4">
+                                    <li><strong>Local:</strong> {{ oficina.local }}</li>
+                                    <li><strong>Público:</strong> {{ oficina.publico_alvo }}</li>
+                                    <li>
+                                        <strong>Vagas:</strong>
+                                        {{ oficina.vagas_disponiveis }} / {{ oficina.vagas_total }}
+                                    </li>
+                                </ul>
+                                {% if oficina.inscricoes_abertas and not oficina.esta_lotada %}
+                                    <a class="btn btn-success w-100" href="#participar">
+                                        Quero participar
+                                    </a>
+                                {% else %}
+                                    <div class="alert alert-warning text-center mb-0" role="status">
+                                        {% if oficina.esta_lotada %}
+                                            Inscrições encerradas
+                                        {% else %}
+                                            Inscrições fechadas
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <p class="lead mb-2">Nenhuma oficina programada ainda.</p>
+                <p class="text-muted mb-0">Cadastre novas atividades para que elas apareçam automaticamente aqui.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>

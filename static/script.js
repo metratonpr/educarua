@@ -58,59 +58,72 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Validação e envio de formulários com feedback
-    const forms = {
-        voluntario: document.getElementById('form-voluntario'),
-        aluno: document.getElementById('form-aluno'),
-        parceiro: document.getElementById('form-parceiro')
-    };
+    const contatoForm = document.getElementById('form-contato');
+    if (contatoForm) {
+        const feedback = document.getElementById('contato-feedback');
+        const endpoint = contatoForm.dataset.endpoint;
 
-    Object.entries(forms).forEach(([tipo, form]) => {
-        if (form) {
-            form.addEventListener('submit', (e) => {
-                // Validação básica antes do envio
-                const inputs = form.querySelectorAll('input[required], textarea[required], select[required]');
-                let isValid = true;
+        contatoForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            feedback.textContent = 'Enviando sua inscrição...';
 
-                inputs.forEach(input => {
-                    if (!input.value.trim()) {
-                        isValid = false;
-                        input.style.borderColor = '#dc3545';
-                    } else {
-                        input.style.borderColor = '';
-                    }
+            const payload = {
+                nome: contatoForm.nome.value.trim(),
+                email: contatoForm.email.value.trim(),
+                telefone: contatoForm.telefone.value.trim(),
+                participacao: contatoForm.participacao.value,
+                mensagem: contatoForm.mensagem.value.trim(),
+            };
+
+            if (!payload.nome || !payload.email || !payload.telefone || !payload.participacao || !payload.mensagem) {
+                feedback.textContent = 'Por favor, preencha todos os campos obrigatórios.';
+                return;
+            }
+
+            if (!isValidEmail(payload.email)) {
+                feedback.textContent = 'Informe um e-mail válido.';
+                return;
+            }
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                    },
+                    body: JSON.stringify(payload),
                 });
 
-                if (!isValid) {
-                    e.preventDefault();
-                    alert('Por favor, preencha todos os campos obrigatórios.');
-                    return;
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'Erro ao enviar inscrição');
                 }
 
-                // Validação de email
-                const emailInput = form.querySelector('input[type="email"]');
-                if (emailInput && !isValidEmail(emailInput.value)) {
-                    e.preventDefault();
-                    emailInput.style.borderColor = '#dc3545';
-                    alert('Por favor, insira um e-mail válido.');
-                    return;
-                }
+                contatoForm.reset();
+                feedback.textContent = data.message || 'Inscrição enviada com sucesso!';
+            } catch (error) {
+                console.error(error);
+                feedback.textContent = 'Não foi possível enviar. Tente novamente mais tarde.';
+            }
+        });
+    }
 
-                // Se usar Formspree (comentado para não interferir)
-                // O formulário será enviado normalmente para a URL do action
-
-                // Para testes locais sem backend, descomente abaixo:
-                // e.preventDefault();
-                // alert(`Sua inscrição de ${tipo} foi enviada com sucesso! Entraremos em contato em breve.`);
-                // form.reset();
-            });
-        }
-    });
-
-    // Função auxiliar para validar email
     function isValidEmail(email) {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return emailRegex.test(email);
+    }
+
+    function getCsrfToken() {
+        const name = 'csrftoken';
+        const cookies = document.cookie ? document.cookie.split('; ') : [];
+        for (const cookie of cookies) {
+            const [key, value] = cookie.split('=');
+            if (key === name) {
+                return decodeURIComponent(value);
+            }
+        }
+        return '';
     }
 
     // Otimização de performance: lazy loading de imagens

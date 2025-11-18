@@ -1,0 +1,34 @@
+<section id="depoimentos" class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="mb-3">Depoimentos</h2>
+            <p class="lead text-muted">Quem vive o projeto conta como o grafite transforma.</p>
+        </div>
+
+        {% if depoimentos %}
+            <div class="row g-4">
+                {% for depoimento in depoimentos %}
+                    <div class="col-md-6 col-lg-4">
+                        <article class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <p class="mb-3">“{{ depoimento.depoimento|truncatewords:40 }}”</p>
+                                <h3 class="h6 text-primary mb-1">{{ depoimento.nome }}</h3>
+                                <p class="small text-muted mb-0">
+                                    {{ depoimento.get_tipo_display }}
+                                    {% if depoimento.complemento %}
+                                        • {{ depoimento.complemento }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <p class="lead mb-2">Ainda não recebemos depoimentos aprovados.</p>
+                <p class="text-muted mb-0">Aprove cadastros no admin para que eles apareçam aqui automaticamente.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
