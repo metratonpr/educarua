@@ -1,0 +1,57 @@
+{% load static %}
+
+<!-- Depoimentos -->
+<section id="depoimentos" class="section-padding bg-light">
+    <div class="container">
+        <h2>Depoimentos</h2>
+        <div id="testimonials-grid" class="testimonials-grid">
+            <div class="loading">Carregando depoimentos...</div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    carregarDepoimentos();
+});
+
+async function carregarDepoimentos() {
+    try {
+        const response = await fetch('http://127.0.0.1:8000/api/depoimentos/destaques/');
+        
+        if (!response.ok) {
+            throw new Error('Erro ao carregar depoimentos');
+        }
+        
+        const depoimentos = await response.json();
+        const testimonialsGrid = document.getElementById('testimonials-grid');
+        testimonialsGrid.innerHTML = '';
+        
+        if (depoimentos.length === 0) {
+            testimonialsGrid.innerHTML = '<p style="text-align: center;">Nenhum depoimento disponível no momento.</p>';
+            return;
+        }
+        
+        depoimentos.forEach(depoimento => {
+            const card = criarTestimonialCard(depoimento);
+            testimonialsGrid.appendChild(card);
+        });
+        
+    } catch (error) {
+        console.error('Erro ao carregar depoimentos:', error);
+        document.getElementById('testimonials-grid').innerHTML = '<p style="text-align: center;">Depoimentos temporariamente indisponíveis.</p>';
+    }
+}
+
+function criarTestimonialCard(depoimento) {
+    const div = document.createElement('div');
+    div.className = 'testimonial-card';
+    
+    div.innerHTML = `
+        <p>"${depoimento.depoimento}"</p>
+        <h4>${depoimento.nome_completo} (${depoimento.tipo_display})</h4>
+    `;
+    
+    return div;
+}
+</script>

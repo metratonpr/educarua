@@ -1,0 +1,262 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Projeto social que utiliza o grafite como ferramenta de transformação social, promovendo inclusão, arte urbana e desenvolvimento de comunidades em Curitiba e região.">
+    <meta name="keywords" content="grafite, arte urbana, inclusão social, transformação social, oficinas, Curitiba, jovens, voluntariado">
+    <meta name="author" content="Grafite que Transforma">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://grafitequetransforma.org.br/">
+    <meta property="og:title" content="Grafite que Transforma | Arte, Inclusão e Transformação Urbana">
+    <meta property="og:description" content="Transformando muros em vozes. Arte que muda vidas através do grafite e inclusão social.">
+    <meta property="og:image" content="https://grafitequetransforma.org.br/imagens/og-image.jpg">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://grafitequetransforma.org.br/">
+    <meta property="twitter:title" content="Grafite que Transforma | Arte, Inclusão e Transformação Urbana">
+    <meta property="twitter:description" content="Transformando muros em vozes. Arte que muda vidas através do grafite e inclusão social.">
+    <meta property="twitter:image" content="https://grafitequetransforma.org.br/imagens/og-image.jpg">
+    
+    <title>Grafite que Transforma | Arte, Inclusão e Transformação Urbana</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <h1>Grafite que Transforma</h1>
+            </div>
+            <nav>
+                <button class="hamburger-menu" aria-label="Menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+                <ul class="nav-list">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#sobre">Sobre o Projeto</a></li>
+                    <li><a href="#galeria">Galeria de Arte</a></li>
+                    <li><a href="#atividades">Atividades e Oficinas</a></li>
+                    <li><a href="#depoimentos">Depoimentos</a></li>
+                    <li><a href="#participar">Como Participar</a></li>
+                    <li><a href="#apoie">Apoie o Projeto</a></li>
+                    <li><a href="#blog">Blog/Notícias</a></li>
+                    <li><a href="#contato">Contato</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2>Transformando muros em vozes. <br>Arte que muda vidas.</h2>
+                    <div class="hero-buttons">
+                        <a href="#participar" class="btn primary">Participe</a>
+                        <a href="#apoie" class="btn secondary">Doe</a>
+                        <a href="#participar" class="btn primary">Seja Voluntário</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sobre" class="section-padding">
+            <div class="container">
+                <h2>Sobre o Projeto</h2>
+                <p>O "Grafite que Transforma" nasceu da paixão por arte e do desejo de impactar positivamente comunidades. Acreditamos no poder do grafite não apenas como expressão artística, mas como uma ferramenta potente para a inclusão social, a valorização cultural e a revitalização de espaços urbanos. Nosso objetivo é capacitar jovens, colorir bairros e construir pontes através da arte.</p>
+                <h3>Nossa Missão</h3>
+                <p>Utilizar o grafite como ferramenta de transformação social, promovendo a inclusão, a expressão artística e o desenvolvimento de comunidades em situação de vulnerabilidade.</p>
+                <h3>Nossa Visão</h3>
+                <p>Ser um projeto referência na utilização da arte urbana para a construção de um futuro mais justo, vibrante e repleto de oportunidades.</p>
+                <h3>Nossos Valores</h3>
+                <ul>
+                    <li><strong>Arte e Expressão:</strong> Valorizamos a criatividade e a liberdade de expressão através do grafite.</li>
+                    <li><strong>Inclusão e Diversidade:</strong> Promovemos um ambiente acolhedor e respeitoso para todos.</li>
+                    <li><strong>Comunidade e Colaboração:</strong> Acreditamos na força da união e do trabalho conjunto.</li>
+                    <li><strong>Transformação e Impacto:</strong> Buscamos gerar mudanças reais e duradouras nas vidas das pessoas e nos espaços urbanos.</li>
+                </ul>
+            </div>
+        </section>
+
+        {% include 'includes/galeria.html' %}
+
+        {% include 'includes/atividades.html' %}
+
+        {% include 'includes/depoimentos.html' %}
+
+        <section id="participar" class="section-padding">
+            <div class="container">
+                <h2>Como Participar</h2>
+                <p>Quer fazer parte dessa transformação? Escolha como você quer contribuir:</p>
+
+                <div class="form-container">
+                    <h3>Quero ser Voluntário</h3>
+                    <form id="form-voluntario" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+                        <label for="vol-nome" class="sr-only">Nome Completo</label>
+                        <input type="text" id="vol-nome" name="nome" placeholder="Seu Nome Completo" required aria-required="true">
+                        
+                        <label for="vol-email" class="sr-only">E-mail</label>
+                        <input type="email" id="vol-email" name="email" placeholder="Seu E-mail" required aria-required="true">
+                        
+                        <label for="vol-telefone" class="sr-only">Telefone</label>
+                        <input type="tel" id="vol-telefone" name="telefone" placeholder="Seu Telefone (WhatsApp)" required aria-required="true">
+                        
+                        <label for="vol-mensagem" class="sr-only">Mensagem</label>
+                        <textarea id="vol-mensagem" name="mensagem" placeholder="Fale um pouco sobre suas habilidades e por que você quer ser voluntário." rows="4" required aria-required="true"></textarea>
+                        
+                        <input type="hidden" name="_subject" value="Nova inscrição de voluntário">
+                        <button type="submit" class="btn primary">Enviar Inscrição</button>
+                    </form>
+                </div>
+
+                <div class="form-container">
+                    <h3>Quero ser Aluno (Oficinas)</h3>
+                    <form id="form-aluno" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+                        <label for="aluno-nome" class="sr-only">Nome Completo do Aluno</label>
+                        <input type="text" id="aluno-nome" name="nome_aluno" placeholder="Nome Completo do Aluno" required aria-required="true">
+                        
+                        <label for="aluno-nascimento" class="sr-only">Data de Nascimento</label>
+                        <input type="date" id="aluno-nascimento" name="data_nascimento" placeholder="Data de Nascimento" required aria-required="true">
+                        
+                        <label for="aluno-email" class="sr-only">E-mail do Responsável</label>
+                        <input type="email" id="aluno-email" name="email_responsavel" placeholder="E-mail do Responsável" required aria-required="true">
+                        
+                        <label for="aluno-telefone" class="sr-only">Telefone do Responsável</label>
+                        <input type="tel" id="aluno-telefone" name="telefone_responsavel" placeholder="Telefone do Responsável (WhatsApp)" required aria-required="true">
+                        
+                        <label for="aluno-oficina" class="sr-only">Oficina de Interesse</label>
+                        <select id="aluno-oficina" name="oficina" required aria-required="true">
+                            <option value="">Selecione a Oficina de Interesse</option>
+                            <option value="grafite-basico">Oficina de Grafite Básico</option>
+                            <option value="stencil-art">Workshop de Stencil Art</option>
+                            <option value="arte-urbana">Introdução à Arte Urbana</option>
+                        </select>
+                        
+                        <input type="hidden" name="_subject" value="Nova inscrição de aluno">
+                        <button type="submit" class="btn primary">Inscrever-me</button>
+                    </form>
+                </div>
+
+                <div class="form-container">
+                    <h3>Quero ser Parceiro</h3>
+                    <form id="form-parceiro" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+                        <label for="parc-empresa" class="sr-only">Nome da Empresa/Organização</label>
+                        <input type="text" id="parc-empresa" name="empresa" placeholder="Nome da Empresa/Organização" required aria-required="true">
+                        
+                        <label for="parc-contato" class="sr-only">Nome do Contato</label>
+                        <input type="text" id="parc-contato" name="nome_contato" placeholder="Nome do Contato" required aria-required="true">
+                        
+                        <label for="parc-email" class="sr-only">E-mail de Contato</label>
+                        <input type="email" id="parc-email" name="email" placeholder="E-mail de Contato" required aria-required="true">
+                        
+                        <label for="parc-telefone" class="sr-only">Telefone de Contato</label>
+                        <input type="tel" id="parc-telefone" name="telefone" placeholder="Telefone de Contato (WhatsApp)" required aria-required="true">
+                        
+                        <label for="parc-descricao" class="sr-only">Descrição</label>
+                        <textarea id="parc-descricao" name="descricao" placeholder="Descreva como sua empresa/organização gostaria de apoiar o projeto." rows="4" required aria-required="true"></textarea>
+                        
+                        <input type="hidden" name="_subject" value="Nova proposta de parceria">
+                        <button type="submit" class="btn primary">Propor Parceria</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="apoie" class="section-padding bg-light">
+            <div class="container">
+                <h2>Apoie o Projeto</h2>
+                <p>Sua ajuda é fundamental para que o "Grafite que Transforma" continue colorindo vidas e muros. Toda contribuição faz a diferença!</p>
+
+                <div class="support-options">
+                    <div class="support-card">
+                        <h3>Doação Financeira</h3>
+                        <p>Contribua com qualquer valor e nos ajude a custear materiais, transporte e infraestrutura para as oficinas e murais.</p>
+                        <p><strong>Chave Pix:</strong> <span class="highlight-text">grafitequetransforma@email.com.br</span></p>
+                        <p><strong>Conta Bancária:</strong></p>
+                        <ul>
+                            <li>Banco: 001 - Banco do Brasil</li>
+                            <li>Agência: 1234-5</li>
+                            <li>Conta Corrente: 67890-1</li>
+                            <li>CNPJ: 00.000.000/0001-00</li>
+                        </ul>
+                        <button class="btn secondary copy-pix" data-pix="grafitequetransforma@email.com.br">Copiar Chave Pix</button>
+                    </div>
+                    <div class="support-card">
+                        <h3>Doação de Materiais</h3>
+                        <p>Materiais de qualidade são essenciais para nossos artistas e alunos. Aceitamos doações de:</p>
+                        <ul>
+                            <li>Tintas spray (todas as cores)</li>
+                            <li>Tintas látex (para base de muros)</li>
+                            <li>Pincéis e rolos</li>
+                            <li>Máscaras de proteção (respiradores)</li>
+                            <li>Luvas descartáveis</li>
+                            <li>Óculos de segurança</li>
+                            <li>Thinner e removedores</li>
+                            <li>Latas vazias (para descarte adequado)</li>
+                        </ul>
+                        <p>Entre em contato para agendar a entrega ou retirada dos materiais.</p>
+                        <a href="#contato" class="btn primary">Entrar em Contato</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% include 'includes/blog.html' %}
+
+        <section id="contato" class="section-padding bg-light">
+            <div class="container">
+                <h2>Contato</h2>
+                <p>Tem alguma dúvida, sugestão ou quer saber mais sobre o projeto? Fale conosco!</p>
+                <div class="contact-info-grid">
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <h3>E-mail</h3>
+                        <p><a href="mailto:contato@grafitequetransforma.org.br">contato@grafitequetransforma.org.br</a></p>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-whatsapp"></i>
+                        <h3>WhatsApp</h3>
+                        <p><a href="https://wa.me/5541999998888" target="_blank">(41) 99999-8888</a></p>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h3>Áreas de Atuação</h3>
+                        <p>Curitiba - PR e Região Metropolitana. <br>Comunidades: Vila Nova, Sol Nascente, Jardim Alegre, entre outras.</p>
+                    </div>
+                </div>
+                <h3>Siga-nos nas Redes Sociais</h3>
+                <div class="social-icons">
+                    <a href="https://www.instagram.com/grafitequetransforma" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.facebook.com/grafitequetransforma" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.youtube.com/channel/grafitequetransforma" target="_blank" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="https://www.tiktok.com/@grafitequetransforma" target="_blank" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Grafite que Transforma. Todos os direitos reservados.</p>
+            <div class="footer-partners">
+                <p>Parceiros:</p>
+                <ul>
+                    <li><a href="#">Prefeitura Municipal</a></li>
+                    <li><a href="#">ONG Ação Social</a></li>
+                    <li><a href="#">Empresa X Tintas</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'script.js' %}"></script>
+</body>
+</html>

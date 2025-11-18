@@ -1,0 +1,90 @@
+{% load static %}
+
+<!-- Blog e Notícias -->
+<section id="blog" class="section-padding">
+    <div class="container">
+        <h2>Blog e Notícias</h2>
+        <div id="blog-grid" class="blog-grid">
+            <!-- Notícias serão carregadas via JavaScript da API -->
+            <div class="loading">Carregando notícias...</div>
+        </div>
+        <a href="#" class="btn primary view-all">Ver Todas as Notícias</a>
+    </div>
+</section>
+
+<script>
+// Configuração da API
+const API_URL = 'http://127.0.0.1:8000/api';
+
+// Carregar notícias ao carregar a página
+document.addEventListener('DOMContentLoaded', () => {
+    carregarNoticias();
+});
+
+async function carregarNoticias() {
+    try {
+        const response = await fetch(`${API_URL}/noticias/?page_size=3&ordering=-data_publicacao`);
+        
+        if (!response.ok) {
+            throw new Error('Erro ao carregar notícias');
+        }
+        
+        const data = await response.json();
+        
+        const blogGrid = document.getElementById('blog-grid');
+        blogGrid.innerHTML = ''; // Limpar loading
+        
+        if (data.results.length === 0) {
+            blogGrid.innerHTML = '<p style="text-align: center; padding: 40px;">Nenhuma notícia publicada ainda.</p>';
+            return;
+        }
+        
+        data.results.forEach(noticia => {
+            const article = criarCardNoticia(noticia);
+            blogGrid.appendChild(article);
+        });
+        
+    } catch (error) {
+        console.error('Erro ao carregar notícias:', error);
+        const blogGrid = document.getElementById('blog-grid');
+        blogGrid.innerHTML = `
+            <div style="text-align: center; padding: 40px;">
+                <p>As notícias estão temporariamente indisponíveis.</p>
+                <p style="font-size: 0.9em; color: #666;">Estamos trabalhando para resolver o problema.</p>
+            </div>
+        `;
+    }
+}
+
+function criarCardNoticia(noticia) {
+    const article = document.createElement('article');
+    article.className = 'blog-post-card';
+    
+    // Formatar data
+    const data = new Date(noticia.data_publicacao);
+    const dataFormatada = data.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+    });
+    
+    // Imagem (usar placeholder se não houver imagem)
+    const imagemUrl = noticia.imagem_url || 'https://via.placeholder.com/400x300/8A2BE2/FFFFFF?text=Grafite';
+    
+    // Nome do autor
+    const autorNome = noticia.autor ? noticia.autor.nome : 'Equipe Grafite que Transforma';
+    
+    article.innerHTML = `
+        <img src="${imagemUrl}" 
+             alt="${noticia.imagem_alt || noticia.titulo}"
+             loading="lazy"
+             onerror="this.src='https://via.placeholder.com/400x300/8A2BE2/FFFFFF?text=Grafite'">
+        <h3>${noticia.titulo}</h3>
+        <p class="post-meta">${dataFormatada} | Por ${autorNome}</p>
+        <p>${noticia.resumo}</p>
+        <a href="/noticia/${noticia.slug}/" class="read-more">Leia Mais</a>
+    `;
+    
+    return article;
+}
+</script>

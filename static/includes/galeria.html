@@ -1,0 +1,69 @@
+{% load static %}
+
+<!-- Galeria de Arte -->
+<section id="galeria" class="section-padding bg-light">
+    <div class="container">
+        <h2>Galeria de Arte</h2>
+        <div id="gallery-grid" class="gallery-grid">
+            <div class="loading">Carregando galeria...</div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    carregarGaleria();
+});
+
+async function carregarGaleria() {
+    try {
+        const response = await fetch('http://127.0.0.1:8000/api/galeria/');
+        
+        if (!response.ok) {
+            throw new Error('Erro ao carregar galeria');
+        }
+        
+        const data = await response.json();
+        const galleryGrid = document.getElementById('gallery-grid');
+        galleryGrid.innerHTML = '';
+        
+        if (data.results.length === 0) {
+            galleryGrid.innerHTML = '<p style="text-align: center;">Nenhuma obra disponível no momento.</p>';
+            return;
+        }
+        
+        data.results.forEach(obra => {
+            const item = criarGalleryItem(obra);
+            galleryGrid.appendChild(item);
+        });
+        
+    } catch (error) {
+        console.error('Erro ao carregar galeria:', error);
+        document.getElementById('gallery-grid').innerHTML = '<p style="text-align: center;">Galeria temporariamente indisponível.</p>';
+    }
+}
+
+function criarGalleryItem(obra) {
+    const div = document.createElement('div');
+    div.className = 'gallery-item';
+    
+    const imagemUrl = obra.imagem_url || 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=400&h=300&fit=crop';
+    
+    div.innerHTML = `
+        <img src="${imagemUrl}" 
+             alt="${obra.imagem_alt}"
+             loading="lazy"
+             onerror="this.src='https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=400&h=300&fit=crop'">
+        <div class="gallery-overlay">
+            <h3>${obra.titulo}</h3>
+            <p><strong>Artista:</strong> ${obra.artista}</p>
+            <p><strong>Local:</strong> ${obra.local}</p>
+            <p><strong>Antes:</strong> ${obra.descricao_antes}</p>
+            <p><strong>Depois:</strong> ${obra.descricao_depois}</p>
+            ${obra.citacao ? `<p class="quote">${obra.citacao}</p>` : ''}
+        </div>
+    `;
+    
+    return div;
+}
+</script>

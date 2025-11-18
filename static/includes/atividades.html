@@ -1,0 +1,85 @@
+{% load static %}
+
+<!-- Atividades e Oficinas -->
+<section id="atividades" class="section-padding">
+    <div class="container">
+        <h2>Atividades e Oficinas</h2>
+        <p>Nossas oficinas são a porta de entrada para um mundo de criatividade e aprendizado. Focamos em jovens em situação de vulnerabilidade, oferecendo um espaço seguro para desenvolverem suas habilidades artísticas e sociais.</p>
+        <div id="activity-grid" class="activity-grid">
+            <div class="loading">Carregando oficinas...</div>
+        </div>
+        <p class="note">Fique atento às nossas redes sociais para novas datas e locais!</p>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    carregarOficinas();
+});
+
+async function carregarOficinas() {
+    try {
+        const response = await fetch('http://127.0.0.1:8000/api/oficinas/proximas/');
+        
+        if (!response.ok) {
+            throw new Error('Erro ao carregar oficinas');
+        }
+        
+        const oficinas = await response.json();
+        const activityGrid = document.getElementById('activity-grid');
+        activityGrid.innerHTML = '';
+        
+        if (oficinas.length === 0) {
+            activityGrid.innerHTML = '<p style="text-align: center;">Nenhuma oficina programada no momento.</p>';
+            return;
+        }
+        
+        oficinas.forEach(oficina => {
+            const card = criarActivityCard(oficina);
+            activityGrid.appendChild(card);
+        });
+        
+    } catch (error) {
+        console.error('Erro ao carregar oficinas:', error);
+        document.getElementById('activity-grid').innerHTML = '<p style="text-align: center;">Oficinas temporariamente indisponíveis.</p>';
+    }
+}
+
+function criarActivityCard(oficina) {
+    const div = document.createElement('div');
+    div.className = 'activity-card';
+    
+    const dataHora = new Date(oficina.data_hora);
+    const dataFormatada = dataHora.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    });
+    const horaInicio = dataHora.toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    const horaFim = new Date(dataHora.getTime() + oficina.duracao_horas * 60 * 60 * 1000).toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    const statusInscricao = oficina.inscricoes_abertas && oficina.vagas_disponiveis > 0 
+        ? `<a href="#participar" class="btn small">Inscreva-se</a>` 
+        : `<span style="color: red; font-weight: bold;">Inscrições ${oficina.esta_lotada ? 'Esgotadas' : 'Fechadas'}</span>`;
+    
+    div.innerHTML = `
+        <h3>${oficina.titulo}</h3>
+        <p>${oficina.descricao}</p>
+        <ul>
+            <li><strong>Próxima Turma:</strong> ${dataFormatada} - ${horaInicio} às ${horaFim}</li>
+            <li><strong>Local:</strong> ${oficina.local}</li>
+            <li><strong>Público:</strong> ${oficina.publico_alvo}</li>
+            <li><strong>Vagas:</strong> ${oficina.vagas_disponiveis} de ${oficina.vagas_total} disponíveis</li>
+        </ul>
+        ${statusInscricao}
+    `;
+    
+    return div;
+}
+</script>
